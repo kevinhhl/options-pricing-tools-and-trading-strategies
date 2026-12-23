@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "options-pricing-tools"
+version = "0.2.0"
+description = "Black-Scholes-Merton pricing, Greeks, positions, strategies and Monte Carlo"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["options_pricing"]

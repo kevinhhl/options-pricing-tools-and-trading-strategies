@@ -1,0 +1,9 @@
+# The options_pricing package itself uses only the standard library.
+# These are for the notebooks (legacy live-data notebooks also use
+# yahoo_fin, which is unmaintained; yfinance alone is preferred).
+numpy
+pandas
+matplotlib
+scipy
+seaborn
+yfinance
