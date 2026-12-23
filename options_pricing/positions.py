@@ -31,8 +31,10 @@ class Contract:
     expiry: date
     strike: float
     option_type: str  # "call" or "put"
-    quoted_price: float  # per share
+    quoted_price: float  # per share, mid
     multiplier: float = 100.0
+    bid: float | None = None  # per share; executable prices if known
+    ask: float | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "option_type", self.option_type.lower())
@@ -45,6 +47,10 @@ class Contract:
             raise ValueError(f"quoted_price must be >= 0, got {self.quoted_price}")
         if self.multiplier <= 0:
             raise ValueError(f"multiplier must be positive, got {self.multiplier}")
+        if (self.bid is None) != (self.ask is None):
+            raise ValueError("bid and ask must be given together")
+        if self.bid is not None and not 0 <= self.bid <= self.ask:
+            raise ValueError(f"need 0 <= bid <= ask, got {self.bid} / {self.ask}")
 
     def intrinsic(self, spot: float) -> float:
         """Expiry payoff per share at underlying price ``spot``."""
@@ -81,8 +87,25 @@ class Leg:
 
     @property
     def premium_cashflow(self) -> float:
-        """Cash received at entry (negative = paid)."""
+        """Cash received at entry at mid (negative = paid)."""
         return -self.scale * self.contract.quoted_price
+
+    @property
+    def executable_premium_cashflow(self) -> float:
+        """Cash received crossing the bid-ask spread: a long leg pays
+        the ask, a short leg receives the bid.  Falls back to mid when
+        no bid/ask is quoted on the contract."""
+        c = self.contract
+        if c.bid is None:
+            return self.premium_cashflow
+        price = c.ask if self.side == "long" else c.bid
+        return -self.scale * price
+
+    @property
+    def spread_cost(self) -> float:
+        """Mid premium minus executable premium (>= 0): what crossing
+        the spread costs this leg at entry."""
+        return self.premium_cashflow - self.executable_premium_cashflow
 
     def years_to_expiry(self, as_of: date) -> float:
         days = (self.contract.expiry - as_of).days
@@ -136,6 +159,22 @@ class Position:
     @property
     def premium_cashflow(self) -> float:
         return sum(leg.premium_cashflow for leg in self.legs)
+
+    @property
+    def executable_premium_cashflow(self) -> float:
+        return sum(leg.executable_premium_cashflow for leg in self.legs)
+
+    @property
+    def spread_cost(self) -> float:
+        return sum(leg.spread_cost for leg in self.legs)
+
+    def executable_edge(self, spot, rate, sigma,
+                        dividend_yield=0.0, as_of=None) -> float:
+        """Model edge after crossing bid-ask at entry.  A structure can
+        show positive mid edge and negative executable edge; only the
+        latter is tradable."""
+        return self.theoretical_value(spot, rate, sigma, dividend_yield, as_of) \
+            + self.executable_premium_cashflow
 
     def theoretical_value(self, spot, rate, sigma,
                           dividend_yield=0.0, as_of=None) -> float:

@@ -205,3 +205,49 @@ class TestVolatilitySpreads(unittest.TestCase):
                            value)
         with self.assertRaises(ValueError):
             calendar_spread(far, near, 100, near_px, far_px)
+
+
+class TestSurfaceCostsHedging(unittest.TestCase):
+    def test_put_skew_surface(self):
+        from options_pricing import VolSurface
+        surf = VolSurface(atm_vols=((30 / 365, 0.28), (180 / 365, 0.23)),
+                          skew=-0.35, curvature=0.6)
+        t = 85 / 365
+        # OTM put strike carries higher IV than OTM call strike.
+        self.assertGreater(surf.vol(100, 90, t, 0.04, 0.01),
+                           surf.vol(100, 110, t, 0.04, 0.01))
+        # Term structure interpolates and clamps.
+        self.assertAlmostEqual(surf.atm_vol(30 / 365), 0.28)
+        self.assertAlmostEqual(surf.atm_vol(1.0), 0.23)
+        self.assertEqual(surf.arbitrage_violations(
+            100, [70, 80, 90, 100, 110, 120, 130], t, 0.04, 0.01), [])
+        with self.assertRaises(ValueError):
+            VolSurface(atm_vols=((0.5, -0.2),))
+
+    def test_executable_edge_after_bid_ask(self):
+        # Short strangle at mid edge +$20; crossing 10c/share per leg
+        # on 2 legs x 100 shares costs $20, wiping the edge out.
+        put = Contract(EXPIRY, 90, "put", 1.08, bid=0.98, ask=1.18)
+        call = Contract(EXPIRY, 110, "call", 1.70, bid=1.60, ask=1.80)
+        pos = Position([Leg("short", put), Leg("short", call)])
+        self.assertAlmostEqual(pos.spread_cost, 20.0)
+        self.assertAlmostEqual(
+            pos.executable_edge(100, 0.04, 0.25, 0.01, as_of=AS_OF),
+            pos.edge(100, 0.04, 0.25, 0.01, as_of=AS_OF) - 20.0)
+        with self.assertRaises(ValueError):
+            Contract(EXPIRY, 90, "put", 1.0, bid=1.2, ask=1.1)
+
+    def test_delta_hedging_reduces_variance(self):
+        from options_pricing import delta_hedged_pnl
+        t = 30 / 365
+        pos = short_strangle(EXPIRY, 90, 110,
+                             bsm("put", 100, 90, t, 0.04, 0.25, 0.01).price,
+                             bsm("call", 100, 110, t, 0.04, 0.25, 0.01).price)
+        # Position legs expire EXPIRY; hedging rebases onto t.
+        result = delta_hedged_pnl(pos, 100, t, 0.04, implied_sigma=0.25,
+                                  realised_sigma=0.25, dividend_yield=0.01,
+                                  steps=30, n=1_000, seed=42)
+        self.assertLess(result["hedged"]["stdev"],
+                        0.5 * result["unhedged"]["stdev"])
+        # Fair price + realised = implied: hedged mean near zero.
+        self.assertLess(abs(result["hedged"]["mean"]), 40)

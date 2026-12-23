@@ -43,6 +43,7 @@ New notebooks (deterministic, offline, executed with outputs), in reading order:
 | [01_Chronological_Build](Notebooks/01_Chronological_Build.ipynb) | The original Feb–Mar 2023 step-by-step build replayed in order: BSM screening → IV/ATM skew → Contract/Leg/Position → sensitivity → first strangle → butterfly protection → volatility surface → package extraction |
 | [02_Volatility_Spreads_Payoffs_and_Greeks](Notebooks/02_Volatility_Spreads_Payoffs_and_Greeks.ipynb) | Straddle/strangle/iron condor/iron butterfly/long butterfly/backspread at fair prices: Greeks, breakevens, what the wings cost |
 | [03_Volatility_Spreads_Realised_vs_Implied](Notebooks/03_Volatility_Spreads_Realised_vs_Implied.ipynb) | Seeded Monte Carlo: realised vs implied vol, P(profit) vs tail loss, calendar & diagonal spreads |
+| [04_Skew_Costs_and_Hedging](Notebooks/04_Skew_Costs_and_Hedging.ipynb) | Put-skew surface repricing, bid-ask executable edge, delta-hedged short strangle |
 | [00_Options_Pricing_Package_Demo](Notebooks/00_Options_Pricing_Package_Demo.ipynb) | Package tour: legacy-vs-correct pricing, Greeks, payoff chart, IV, Monte Carlo |
 
 All pre-2026 notebooks are in [Notebooks/Legacy/](Notebooks/Legacy/README.md),

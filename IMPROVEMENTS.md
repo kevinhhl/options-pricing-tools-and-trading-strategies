@@ -119,3 +119,22 @@ touched; merge is the owner's call.
   ±$160 condor-butterfly; P(profit) ranks short vol first (71%) exactly
   backwards from tail loss; calendar is +theta/+vega peaking at strike.
   Detail in `EXPERIMENTS.md`.
+
+
+## Round 3 (2026-12-24, owner-directed iteration)
+
+Plan: (1) audit notebooks 02–03 for weakest assumptions — flat vol, mid
+prices, no hedging; (2) add the missing package pieces; (3) test them in
+a new notebook with falsifiable hypotheses; (4) polish navigation;
+(5) re-execute every new notebook, update logs, push, verify remote.
+
+Done: `options_pricing/surface.py` (parametric skew/curvature/term
+structure, sticky-strike delta, butterfly-arbitrage check), bid/ask on
+`Contract` with `executable_edge`/`spread_cost`, `simulate_paths` +
+`delta_hedged_pnl` (22 tests total). `04_Skew_Costs_and_Hedging.ipynb`:
+skew moves strangle credit 278→298 but condor credit 223→213 (wings
+taxed); executable edge negative for all fair structures, butterfly
+spread cost $48 highest; delta hedging leaves mean ≈ the
+realised-vs-implied bet (+225/+3/−297) while sd collapses 508→64 at
+fair vol. Navigation footers added to 01–03; all 5 new notebooks
+re-executed, zero errors.

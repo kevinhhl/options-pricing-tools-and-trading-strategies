@@ -31,3 +31,25 @@ labelled separately; never present one as the other.
   near expiry/spot 100 = +98/+259/+419 for IV 15/25/35%.
 - **Next:** real chain quotes vs model (edge ≠ 0) and skew-aware pricing
   instead of flat 25% vol; that is where a tradable edge could exist.
+
+
+## 2026-12-24 — Skew, bid-ask costs, delta hedging (notebook 04)
+
+- **Hypotheses:** put skew raises short-strangle credit but lowers
+  iron-condor credit; executable edge after bid-ask is negative for all
+  fair structures, worst for multi-leg ITM structures; delta hedging
+  leaves mean P&L unchanged but collapses dispersion.
+- **Environment:** spot 100, rate 4%, q 1%, expiry 2027-03-19.
+  Surface ATM 28/25/23% (30/85/180d), skew −0.35, curvature 0.6
+  (stated synthetic, arbitrage-checked on 60–140 grid: no violations).
+  Half-spread max($0.02, 2% of mid). Hedging: GBM daily rebalance,
+  85 steps, n=2,000 paths, seed 42, Greeks at implied 25%.
+- **Result:** all three hold. IV 36.2% at K=80 → 20.7% at K=120;
+  premiums flat→skew: strangle +278→+298, condor +223→+213, butterfly
+  −310→−322, straddle −958→−967. Spread costs: strangle $6, condor
+  $10, straddle $19, butterfly $48. Hedged short strangle mean
+  +225/+3/−297 at realised 15/25/35% (≈ unhedged means), sd 53/64/123
+  vs unhedged 180/508/852; 1¢/share hedge cost moves mean +3→−2.
+  Runtime 12.6s, zero errors.
+- **Next:** calibrate surface to a real chain; jump/vol-of-vol paths
+  where daily hedging leaks.
