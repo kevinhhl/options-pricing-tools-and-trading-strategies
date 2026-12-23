@@ -151,3 +151,57 @@ class TestMonteCarlo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVolatilitySpreads(unittest.TestCase):
+    def test_straddle_breakevens(self):
+        # Debit 4 + 4 = 8/share = $800; breakevens 100 ± 8.
+        from options_pricing import long_straddle, short_straddle
+        pos = long_straddle(EXPIRY, 100, 4.0, 4.0)
+        self.assertEqual(pos.breakevens(), [92.0, 108.0])
+        self.assertEqual(pos.max_profit_loss(), (math.inf, -800.0))
+        short = short_straddle(EXPIRY, 100, 4.0, 4.0)
+        self.assertEqual(short.max_profit_loss(), (800.0, -math.inf))
+
+    def test_iron_condor_defined_risk(self):
+        from options_pricing import iron_condor
+        # Credit = 1.5+1.5-0.5-0.5 = 2/share; wing width 10.
+        pos = iron_condor(EXPIRY, 80, 90, 110, 120, 0.5, 1.5, 1.5, 0.5)
+        self.assertEqual(pos.premium_cashflow, 200.0)
+        self.assertEqual(pos.max_profit_loss(), (200.0, -800.0))
+        self.assertEqual(pos.breakevens(), [88.0, 112.0])
+        with self.assertRaises(ValueError):
+            iron_condor(EXPIRY, 90, 80, 110, 120, 0.5, 1.5, 1.5, 0.5)
+
+    def test_iron_butterfly(self):
+        from options_pricing import iron_butterfly
+        # Credit = 4+4-0.5-0.5 = 7/share; width 10 => max loss 3/share.
+        pos = iron_butterfly(EXPIRY, 90, 100, 110, 0.5, 4.0, 4.0, 0.5)
+        self.assertEqual(pos.max_profit_loss(), (700.0, -300.0))
+        self.assertEqual(pos.breakevens(), [93.0, 107.0])
+
+    def test_backspread(self):
+        from options_pricing import call_backspread
+        # Credit 4 - 2*1 = 2/share; worst at long strike: -(10-2)*100.
+        pos = call_backspread(EXPIRY, 100, 110, 4.0, 1.0)
+        self.assertEqual(pos.premium_cashflow, 200.0)
+        self.assertEqual(pos.payoff_at_expiry(110), -800.0)
+        self.assertEqual(pos.max_profit_loss()[0], math.inf)
+        self.assertEqual(pos.max_profit_loss()[1], -800.0)
+
+    def test_calendar_value_at_near_expiry(self):
+        from options_pricing import calendar_spread
+        near, far = EXPIRY, EXPIRY + timedelta(days=60)
+        t_far = 60 / 365
+        far_px = bsm("call", 100, 100, t_far, 0.05, 0.25).price
+        near_px = bsm("call", 100, 100, 30 / 365, 0.05, 0.25).price
+        pos = calendar_spread(near, far, 100, near_px, far_px)
+        # At near expiry with spot at strike: near leg expires worthless,
+        # far leg is worth its model price; P&L = value + premium cashflow.
+        value = pos.theoretical_value(100, 0.05, 0.25, as_of=near)
+        self.assertAlmostEqual(value, 100 * far_px, places=8)
+        # Long vega: value rises with implied vol.
+        self.assertGreater(pos.theoretical_value(100, 0.05, 0.35, as_of=near),
+                           value)
+        with self.assertRaises(ValueError):
+            calendar_spread(far, near, 100, near_px, far_px)

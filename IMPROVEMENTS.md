@@ -76,14 +76,15 @@ touched; merge is the owner's call.
 
 ## Deliberately not changed
 
-- **The legacy notebooks themselves.** They fetch live Yahoo Finance
+- **The legacy notebooks' contents.** They fetch live Yahoo Finance
   chains for 2023 expiries, so they cannot be re-run end-to-end today
   to verify an edit; uploading edited-but-unrun notebooks would break
-  the owner's standing notebook rule. The one-line fix in each is
+  the owner's standing notebook rule. They were therefore moved
+  byte-identical (SHA-256 verified) into `Notebooks/Legacy/` in round 2,
+  not edited. The one-line fix in each is
   `(_a + _b) / (self.sigma * math.sqrt(self.t))`, but the better
   migration is to delete the duplicated classes and import
-  `options_pricing` — that refactor, plus replacing the live-data
-  cells with a current symbol/expiry, needs the owner's go-ahead.
+  `options_pricing`.
 - Tracked `.DS_Store` files: `.gitignore` now prevents new ones;
   removing the tracked copies is a separate delete operation.
 
@@ -94,3 +95,27 @@ touched; merge is the owner's call.
    expiry, re-run it live, and compare edge/Greeks against legacy.
 3. Add a volatility-surface helper on top of `implied_volatility()`
    (the surface notebook currently plots vendor IVs unchecked).
+
+
+## Round 2 (2026-12-24, owner-directed)
+
+- **Legacy notebooks consolidated** into `Notebooks/Legacy/` (all 7,
+  including the two previously in `Notebooks/Archived/`), byte-identical,
+  with a `Legacy/README.md` index. `Notebooks/` now holds only new
+  package-based notebooks.
+- **Chronological build preserved**: `01_Chronological_Build.ipynb`
+  replays the Feb–Mar 2023 component-by-component thinking in git-history
+  order (screening → IV/skew → Contract/Leg/Position → sensitivity →
+  strangle → butterfly → surface), each step re-implemented on the
+  corrected package.
+- **More volatility spreads tested**: constructors added for long/short
+  straddle, long strangle, iron condor, iron butterfly, calendar,
+  diagonal, call/put backspread (19 unit tests total).
+  `02_…Payoffs_and_Greeks` (exact) and `03_…Realised_vs_Implied`
+  (seeded MC, n=50,000/cell) test them at fair prices. Headlines:
+  fair-priced edge ≈ 0 for all; iron-condor wings cost $55 of the $278
+  strangle credit to cap loss at −$777; long butterfly is short vega;
+  ±10 vol points realised-vs-implied ≈ ±$370 straddle / ±$300 strangle /
+  ±$160 condor-butterfly; P(profit) ranks short vol first (71%) exactly
+  backwards from tail loss; calendar is +theta/+vega peaking at strike.
+  Detail in `EXPERIMENTS.md`.

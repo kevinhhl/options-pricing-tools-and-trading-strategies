@@ -98,6 +98,10 @@ class Leg:
     def theoretical_value(self, spot, rate, sigma,
                           dividend_yield=0.0, as_of=None) -> float:
         as_of = as_of or date.today()
+        if as_of >= self.contract.expiry:
+            # Expired/settled leg (e.g. the near leg of a calendar spread
+            # valued at its expiry): worth its intrinsic value.
+            return self.scale * self.contract.intrinsic(spot)
         return self.scale * self._model(spot, rate, sigma, dividend_yield, as_of).price
 
     def edge(self, spot, rate, sigma, dividend_yield=0.0, as_of=None) -> float:
@@ -106,6 +110,8 @@ class Leg:
 
     def greeks(self, spot, rate, sigma, dividend_yield=0.0, as_of=None) -> dict:
         as_of = as_of or date.today()
+        if as_of > self.contract.expiry:  # settled and gone
+            return {name: 0.0 for name in ("delta", "gamma", "vega", "theta", "rho")}
         m = self._model(spot, rate, sigma, dividend_yield, as_of)
         return {name: self.scale * getattr(m, name)
                 for name in ("delta", "gamma", "vega", "theta", "rho")}
