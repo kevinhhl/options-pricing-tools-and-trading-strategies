@@ -53,3 +53,22 @@ labelled separately; never present one as the other.
   Runtime 12.6s, zero errors.
 - **Next:** calibrate surface to a real chain; jump/vol-of-vol paths
   where daily hedging leaks.
+
+
+## 2026-12-24 — Live chain: MSFT 2027-03-19 (notebook 05)
+
+- **Setup:** symbol random-picked (seeded) from liquid large caps →
+  MSFT. Yahoo Finance chain fetched live via `options_pricing.live`
+  2026-12-24 00:02 UTC; quotes are 2026-12-23 US close (spot 460.21,
+  dividend yield 0.89%, rate ^IRX 4.335%). Snapshot committed in
+  `Notebooks/data/`. American options priced European — stated caveat.
+- **Result:** OTM mid IVs 41.9% (K=350 put) → 31.6% (K=570 call);
+  quadratic surface fit ATM 34.7%, skew −0.205, curvature 0.212,
+  residual sd 0.18 vol points. No contract showed positive executable
+  edge vs the fitted surface after bid-ask (best short edge −$0.09/sh,
+  best long −$0.05/sh). Real spreads: short strangle 410/510 credit
+  $2,428 mid / $2,370 executable; iron condor 380/410/510/540
+  $1,158/$1,055, max loss −$1,842; butterfly 410/460/510 debit
+  $1,318/$1,565 (spread cost $248, again the most expensive to put on);
+  straddle 460 debit $6,120/$6,240. Runtime 5.2s, zero errors.
+- **Next:** multi-expiry term structure; American pricing for ITM legs.

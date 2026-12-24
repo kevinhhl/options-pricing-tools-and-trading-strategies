@@ -36,6 +36,7 @@ New notebooks (deterministic, offline, executed with outputs), in reading order:
 | [02_Volatility_Spreads_Payoffs_and_Greeks](Notebooks/02_Volatility_Spreads_Payoffs_and_Greeks.ipynb) | Straddle/strangle/iron condor/iron butterfly/long butterfly/backspread at fair prices: Greeks, breakevens, what the wings cost |
 | [03_Volatility_Spreads_Realised_vs_Implied](Notebooks/03_Volatility_Spreads_Realised_vs_Implied.ipynb) | Seeded Monte Carlo: realised vs implied vol, P(profit) vs tail loss, calendar & diagonal spreads |
 | [04_Skew_Costs_and_Hedging](Notebooks/04_Skew_Costs_and_Hedging.ipynb) | Put-skew surface repricing, bid-ask executable edge, delta-hedged short strangle |
+| [05_Live_Data_MSFT](Notebooks/05_Live_Data_MSFT.ipynb) | Live Yahoo Finance chain (MSFT, random pick): IV inversion, fitted smile, executable-edge screening, spreads at real quotes; snapshot in `Notebooks/data/` |
 | [00_Options_Pricing_Package_Demo](Notebooks/00_Options_Pricing_Package_Demo.ipynb) | Package tour: pricing checks, Greeks, payoff chart, IV, Monte Carlo |
 
 

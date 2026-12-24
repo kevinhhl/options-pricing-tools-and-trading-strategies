@@ -123,3 +123,15 @@ spread cost $48 highest; delta hedging leaves mean ≈ the
 realised-vs-implied bet (+225/+3/−297) while sd collapses 508→64 at
 fair vol. Navigation footers added to 01–03; all 5 new notebooks
 re-executed, zero errors.
+
+
+## Round 4 (2026-12-24, owner-directed: live data)
+
+`options_pricing/live.py`: Yahoo Finance chain/quote fetch, stdlib
+cookie+crumb handshake, parser unit-tested offline (23 tests).
+`05_Live_Data_MSFT.ipynb` (MSFT random-picked, expiry 2027-03-19 to
+match notebooks 02–04): IV inversion from mid, quadratic smile fit
+(ATM 34.7%, skew −0.205, residual sd 0.18 vol pts), executable-edge
+screening (none positive after bid-ask), spreads at real quotes.
+Snapshot of the execution run in `Notebooks/data/`. Quotes are the
+prior US close when fetched outside market hours — stated in-notebook.

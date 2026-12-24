@@ -251,3 +251,26 @@ class TestSurfaceCostsHedging(unittest.TestCase):
                         0.5 * result["unhedged"]["stdev"])
         # Fair price + realised = implied: hedged mean near zero.
         self.assertLess(abs(result["hedged"]["mean"]), 40)
+
+
+class TestLiveParsing(unittest.TestCase):
+    def test_parse_option_chain_fixture(self):
+        from options_pricing.live import parse_option_chain
+        payload = {"optionChain": {"result": [{
+            "underlyingSymbol": "MSFT",
+            "expirationDates": [1805414400],
+            "quote": {"regularMarketPrice": 460.21,
+                      "regularMarketTime": 1798059601},
+            "options": [{"expirationDate": 1805414400,
+                         "calls": [{"strike": 460.0, "bid": 12.0,
+                                    "ask": 12.6, "lastPrice": 12.3,
+                                    "volume": 10, "openInterest": 100,
+                                    "impliedVolatility": 0.22,
+                                    "inTheMoney": True,
+                                    "contractSymbol": "MSFT270319C00460000"}],
+                         "puts": []}]}]}}
+        chain = parse_option_chain(payload)
+        self.assertEqual(chain["spot"], 460.21)
+        self.assertEqual(str(chain["expiry"]), "2027-03-19")
+        self.assertEqual(chain["contracts"][0]["type"], "call")
+        self.assertEqual(chain["contracts"][0]["bid"], 12.0)

@@ -6,6 +6,7 @@ See IMPROVEMENTS.md.
 """
 
 from .bsm import BSMResult, bsm, implied_volatility
+from .live import fetch_option_chain, fetch_quote
 from .monte_carlo import (delta_hedged_pnl, payoff_summary,
                           simulate_paths, simulate_terminal_prices)
 from .surface import VolSurface
@@ -27,6 +28,8 @@ __all__ = [
     "call_backspread",
     "delta_hedged_pnl",
     "diagonal_spread",
+    "fetch_option_chain",
+    "fetch_quote",
     "implied_volatility",
     "iron_butterfly",
     "iron_condor",
