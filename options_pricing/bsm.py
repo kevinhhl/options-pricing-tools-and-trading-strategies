@@ -1,15 +1,13 @@
 """Black-Scholes-Merton pricing, Greeks and implied volatility.
 
-Conventions (explicit, because the legacy notebooks left them implicit):
+Conventions (explicit, because they are easy to leave implicit):
 
 * ``t`` is time to expiry in years, ``rate`` / ``dividend_yield`` /
   ``sigma`` are annualised decimals (0.05 = 5%).
 * Prices and delta/gamma are per share.
 * ``vega`` is per 1 volatility point (sigma +0.01).
 * ``rho`` is per 1 percentage point of rate (rate +0.01).
-* ``theta`` is per calendar day (annual theta / 365).  The legacy
-  notebooks used ``0.01 * annual_theta``, which is neither per day
-  nor per year; that scaling is intentionally not reproduced.
+* ``theta`` is per calendar day (annual theta / 365).
 
 Only the standard library is used, so the package imports anywhere
 the notebooks run, with no scipy dependency.
@@ -69,7 +67,7 @@ def bsm(
     """Black-Scholes-Merton price and Greeks for a European option.
 
     ``dividend_yield`` is the continuous yield ``q`` (the "Merton"
-    extension the legacy notebooks named but did not implement).
+    extension).
     At expiry (``t == 0``) or with ``sigma == 0`` the discounted
     intrinsic value is returned instead of dividing by zero.
     """
@@ -94,8 +92,8 @@ def bsm(
                          math.inf if forward_moneyness > 0 else -math.inf)
 
     sqrt_t = math.sqrt(t)
-    # NOTE: the denominator is (sigma * sqrt(t)).  The legacy notebooks
-    # wrote ``(a + b) / sigma * sqrt(t)``, which Python evaluates as
+    # NOTE: the denominator is (sigma * sqrt(t)).  Writing
+    # ``(a + b) / sigma * sqrt(t)`` would evaluate as
     # ``((a + b) / sigma) * sqrt(t)`` -- wrong for every t != 1.
     d1 = (math.log(spot / strike)
           + (rate - dividend_yield + 0.5 * sigma ** 2) * t) / (sigma * sqrt_t)

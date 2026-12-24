@@ -15,7 +15,7 @@ __all__ = ["short_strangle", "long_strangle", "long_butterfly",
 def short_strangle(expiry: date, put_strike: float, call_strike: float,
                    put_price: float, call_price: float,
                    quantity: float = 1.0, multiplier: float = 100.0) -> Position:
-    """Sell one put and one call (1:1), as in Strategy_Builder_Short_Strangle."""
+    """Sell one put and one call (1:1)."""
     if not put_strike < call_strike:
         raise ValueError(
             f"strangle needs put_strike < call_strike, got {put_strike} / {call_strike}")

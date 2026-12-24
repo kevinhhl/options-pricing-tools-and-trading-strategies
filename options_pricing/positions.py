@@ -3,9 +3,7 @@
 Scaling convention: ``quantity`` counts contracts and
 ``Contract.multiplier`` is shares per contract (100 for standard US
 equity options).  Premium, theoretical value, edge, payoff and
-Greeks are all scaled by ``quantity * multiplier`` -- the legacy
-notebooks stored ``multiple = 100`` but never applied it, so their
-totals were per share while reading as per contract.  Delta is
+Greeks are all scaled by ``quantity * multiplier``.  Delta is
 therefore in share equivalents, gamma per $1 spot move, vega per
 vol point, theta per calendar day, rho per 1pp of rate.
 

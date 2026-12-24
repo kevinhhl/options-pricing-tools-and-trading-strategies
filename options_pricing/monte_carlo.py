@@ -1,8 +1,8 @@
 """Seeded Monte Carlo for expiry payoffs.
 
-The legacy notebooks simulated with the *historical* drift and no
-seed, so results were neither reproducible nor comparable with the
-BSM theoretical edge.  Here the drift is risk-neutral
+Simulating with historical drift and no seed gives results that are
+neither reproducible nor comparable with the BSM theoretical edge.
+Here the drift is risk-neutral
 (``rate - dividend_yield``) by default -- under it, the discounted
 expected payoff of a position equals its model value, which the
 tests check -- and every run takes an explicit ``seed``.  Pass
@@ -106,7 +106,7 @@ def delta_hedged_pnl(position, spot: float, t: float, rate: float,
     tenors/rates it is second-order next to gamma P&L).  Greeks are
     computed at ``implied_sigma`` while paths realise
     ``realised_sigma``: the gap between them is the gamma/theta
-    trade the legacy sensitivity notebooks pointed at.  Returns the
+    gamma/theta trade.  Returns the
     hedged and unhedged P&L distributions for comparison.
     """
     from datetime import date, timedelta

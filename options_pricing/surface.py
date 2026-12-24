@@ -1,8 +1,7 @@
 """Parametric implied-volatility surface: skew, curvature, term structure.
 
-The legacy volatility-surface notebook plotted vendor IVs; notebooks
-02-03 then priced everything at one flat vol.  This module is the
-missing middle step: a stated, testable surface
+Pricing everything at one flat vol misses the smile.  This module
+is a stated, testable surface
 
     sigma(K, T) = atm(T) + skew * m + curvature * m^2,
     m = ln(K / F),  F = spot * exp((rate - dividend_yield) * T)

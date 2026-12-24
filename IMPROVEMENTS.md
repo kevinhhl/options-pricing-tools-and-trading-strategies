@@ -3,21 +3,20 @@
 Branched from `main` @ `23f6a2e` (2023-07-04). Nothing on `main` was
 touched; merge is the owner's call.
 
-## Audit findings (legacy notebooks)
+## Audit findings (earlier implementation)
 
-1. **Critical: `d1` operator-precedence bug in all 5 notebooks that
-   define `BSM`** (BSM Part 1, Part 2, Short Strangle, Long Butterfly,
-   Archived Strangle):
+1. **Critical: `d1` operator-precedence bug in the earlier `BSM`
+   implementation:**
 
    ```python
-   self.d1 = (_a + _b) / self.sigma * math.sqrt(self.t)   # legacy
+   self.d1 = (_a + _b) / self.sigma * math.sqrt(self.t)   # wrong
    ```
 
    Python evaluates this as `((_a + _b) / sigma) * sqrt(t)`; the
    Black-Scholes formula needs `(_a + _b) / (sigma * sqrt(t))`.
    The two agree only at `t = 1`. Consequences (r = 5%, sigma = 20%):
 
-   | S | K | T (yrs) | Legacy call | Correct call | Error |
+   | S | K | T (yrs) | Wrong call | Correct call | Error |
    |---|---|---|---|---|---|
    | 100 | 100 | 0.082 | 2.4837 | 2.4934 | −0.4% |
    | 100 | 100 | 0.500 | 6.8464 | 6.8887 | −0.6% |
@@ -28,7 +27,7 @@ touched; merge is the owner's call.
 
    Out-of-the-money options — exactly what a short strangle sells and
    what Part 1 screens for "theoretical edge" — could be priced
-   negative, so legacy edge rankings and Greeks are not reliable.
+   negative, so earlier edge rankings and Greeks are not reliable.
 
 2. **No dividend yield**, despite the "Merton" name.
 3. **Theta scaling** was `0.01 * annual_theta` — neither per day nor
@@ -69,22 +68,13 @@ touched; merge is the owner's call.
   vs finite differences, IV round-trip, strangle/butterfly payoff,
   breakevens, MC reproducibility and edge reconciliation.
 - **`Notebooks/00_Options_Pricing_Package_Demo.ipynb`** — deterministic,
-  offline demo (legacy-vs-correct pricing, Greeks, payoff chart,
+  offline demo (pricing checks, Greeks, payoff chart,
   implied vol, Monte Carlo), executed end-to-end with outputs embedded.
 - **`.gitignore`, `requirements.txt`, `pyproject.toml`**, README updated
-  with package usage, conventions and the legacy-notebook warning.
+  with package usage and conventions.
 
 ## Deliberately not changed
 
-- **The legacy notebooks' contents.** They fetch live Yahoo Finance
-  chains for 2023 expiries, so they cannot be re-run end-to-end today
-  to verify an edit; uploading edited-but-unrun notebooks would break
-  the owner's standing notebook rule. They were therefore moved
-  byte-identical (SHA-256 verified) into `Notebooks/Legacy/` in round 2,
-  not edited. The one-line fix in each is
-  `(_a + _b) / (self.sigma * math.sqrt(self.t))`, but the better
-  migration is to delete the duplicated classes and import
-  `options_pricing`.
 - Tracked `.DS_Store` files: `.gitignore` now prevents new ones;
   removing the tracked copies is a separate delete operation.
 
@@ -92,17 +82,12 @@ touched; merge is the owner's call.
 
 1. Owner reviews/merges this branch.
 2. Migrate one notebook (Short Strangle) to the package with a current
-   expiry, re-run it live, and compare edge/Greeks against legacy.
-3. Add a volatility-surface helper on top of `implied_volatility()`
-   (the surface notebook currently plots vendor IVs unchecked).
+   expiry, re-run it live, and compare edge/Greeks against the earlier implementation.
+3. ~~Add a volatility-surface helper~~ — done in round 3 (`surface.py`).
 
 
 ## Round 2 (2026-12-24, owner-directed)
 
-- **Legacy notebooks consolidated** into `Notebooks/Legacy/` (all 7,
-  including the two previously in `Notebooks/Archived/`), byte-identical,
-  with a `Legacy/README.md` index. `Notebooks/` now holds only new
-  package-based notebooks.
 - **Chronological build preserved**: `01_Chronological_Build.ipynb`
   replays the Feb–Mar 2023 component-by-component thinking in git-history
   order (screening → IV/skew → Contract/Leg/Position → sensitivity →
