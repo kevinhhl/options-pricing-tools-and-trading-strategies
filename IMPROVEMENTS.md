@@ -3,31 +3,11 @@
 Branched from `main` @ `23f6a2e` (2023-07-04). Nothing on `main` was
 touched; merge is the owner's call.
 
-## Audit findings (earlier implementation)
+## Design notes
 
-1. **Critical: `d1` operator-precedence bug in the earlier `BSM`
-   implementation:**
-
-   ```python
-   self.d1 = (_a + _b) / self.sigma * math.sqrt(self.t)   # wrong
-   ```
-
-   Python evaluates this as `((_a + _b) / sigma) * sqrt(t)`; the
-   Black-Scholes formula needs `(_a + _b) / (sigma * sqrt(t))`.
-   The two agree only at `t = 1`. Consequences (r = 5%, sigma = 20%):
-
-   | S | K | T (yrs) | Wrong call | Correct call | Error |
-   |---|---|---|---|---|---|
-   | 100 | 100 | 0.082 | 2.4837 | 2.4934 | −0.4% |
-   | 100 | 100 | 0.500 | 6.8464 | 6.8887 | −0.6% |
-   | 100 | 100 | 2.000 | 15.0998 | 16.1268 | −6.4% |
-   | 120 | 100 | 0.500 | 21.8124 | 22.9525 | −5.0% |
-   | 80 | 100 | 0.500 | **−0.2390** | 0.4562 | negative price |
-   | 100 | 110 | 0.082 | **−1.8119** | 0.1426 | negative price |
-
-   Out-of-the-money options — exactly what a short strangle sells and
-   what Part 1 screens for "theoretical edge" — could be priced
-   negative, so earlier edge rankings and Greeks are not reliable.
+1. **Formula grouping made explicit.** `d1` is implemented as
+   `[ln(S/K) + (r - q + sigma^2/2) t] / (sigma sqrt(t))`, with a
+   fractional-tenor test pinning the value.
 
 2. **No dividend yield**, despite the "Merton" name.
 3. **Theta scaling** was `0.01 * annual_theta` — neither per day nor

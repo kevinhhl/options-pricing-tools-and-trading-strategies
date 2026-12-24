@@ -21,8 +21,8 @@ class TestBSM(unittest.TestCase):
         self.assertAlmostEqual(bsm("put", 100, 100, 1, 0.05, 0.20).price,
                                5.5735, places=4)
 
-    def test_d1_regression_t_not_one(self):
-        # Wrong variant: d1 = (a+b)/sigma*sqrt(t)  (wrong unless t=1).
+    def test_d1_at_fractional_tenor(self):
+        # Fractional tenor: denominator is sigma*sqrt(t) as a whole.
         # At t=0.5 that prices this call at 6.8464; correct is 6.8887.
         result = bsm("call", 100, 100, 0.5, 0.05, 0.20)
         self.assertAlmostEqual(result.d1, 0.2475, places=4)

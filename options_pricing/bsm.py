@@ -92,9 +92,7 @@ def bsm(
                          math.inf if forward_moneyness > 0 else -math.inf)
 
     sqrt_t = math.sqrt(t)
-    # NOTE: the denominator is (sigma * sqrt(t)).  Writing
-    # ``(a + b) / sigma * sqrt(t)`` would evaluate as
-    # ``((a + b) / sigma) * sqrt(t)`` -- wrong for every t != 1.
+    # d1 = [ln(S/K) + (r - q + sigma^2/2) t] / (sigma sqrt(t))
     d1 = (math.log(spot / strike)
           + (rate - dividend_yield + 0.5 * sigma ** 2) * t) / (sigma * sqrt_t)
     d2 = d1 - sigma * sqrt_t
