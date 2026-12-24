@@ -69,6 +69,12 @@ Offline, no extra dependencies:
 python -m unittest discover -s tests -v
 ```
 
+CI (`.github/workflows/ci.yml`) runs the unit tests on Python 3.10
+and 3.12 on every push, and re-executes the offline notebooks 00–04
+end-to-end (`python scripts/check_notebooks.py`, needs `matplotlib`,
+`nbclient`, `nbformat`, `ipykernel`). Notebook 05 is excluded from
+that check because it fetches live quotes.
+
 ## Notes
 
 - Pricing is European-style; American early-exercise premium is not

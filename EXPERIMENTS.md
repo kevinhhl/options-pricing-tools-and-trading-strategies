@@ -72,3 +72,38 @@ labelled separately; never present one as the other.
   $1,318/$1,565 (spread cost $248, again the most expensive to put on);
   straddle 460 debit $6,120/$6,240. Runtime 5.2s, zero errors.
 - **Next:** multi-expiry term structure; American pricing for ITM legs.
+
+
+## 2026-12-24 — Iteration 1: land and lock in (CI + fresh-checkout check)
+
+- **Hypothesis:** a fresh checkout of the branch passes every unit test
+  and notebooks 00–04 re-execute offline with zero errors, so CI can
+  lock that in on every push. Falsified by any test failure or notebook
+  cell error in a clean copy.
+- **Environment:** branch `iterations/daily-development` at `3154f2d`
+  (PR #2 still open; merging/tagging remain the owner's step). Clean
+  copy of the branch file set (35 files, no `.git`) in a temp dir;
+  Python 3.12 venv with nbclient 0.11.0, matplotlib 3.11.2. Notebook 05
+  excluded — it fetches live quotes; offline reproducibility from a
+  dated snapshot is iteration 2. No simulation in this iteration; all
+  results are deterministic pass/fail. Notebook-internal Monte Carlo
+  seeds unchanged (seed 42 where used).
+- **Built:** `.github/workflows/ci.yml` (unit tests on Python 3.10 +
+  3.12, stdlib only; notebook-execution job installing only
+  matplotlib/nbclient/nbformat/ipykernel), `scripts/check_notebooks.py`
+  (discovers offline notebooks, executes each in a real kernel via
+  nbclient, executed copies to a temp dir only, fails on any cell
+  error), 5 new unit tests for discovery/error reporting (28 total).
+- **Result:** hypothesis holds. Fresh copy: 28/28 tests pass (1.6s);
+  5/5 notebooks executed with zero errors in 55.1s (00: 4.8s, 01: 4.6s,
+  02: 3.5s, 03: 13.6s, 04: 27.9s). Repository notebooks unmodified by
+  the check.
+- **Blocker:** pushing `.github/workflows/ci.yml` was rejected by
+  GitHub (403, "Resource not accessible by integration" on tree
+  creation) — the connected GitHub App appears to lack the workflows
+  permission. The checker, tests and docs push normally; the workflow
+  file is ready in the local clone and needs the app permission
+  granted (or a manual commit by the owner) before CI actually runs.
+  Iteration left unticked in ROADMAP.md until the workflow lands.
+- **Next:** iteration 2, data layer — dated multi-symbol/multi-expiry
+  chain snapshots so notebook 05 can join the offline check.
