@@ -1,0 +1,8 @@
+# The options_pricing package itself uses only the standard library.
+# These are for the notebooks.
+numpy
+pandas
+matplotlib
+scipy
+seaborn
+yfinance

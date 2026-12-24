@@ -1,0 +1,8 @@
+{
+  "symbol": "MSFT",
+  "spot": 460.21,
+  "dividend_yield": 0.0089,
+  "quote_time_utc": "2026-12-23T21:00:01+00:00",
+  "expiry": "2027-03-19",
+  "source": "Yahoo Finance options endpoint via options_pricing.live"
+}
